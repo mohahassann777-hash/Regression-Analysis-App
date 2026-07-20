@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StatVision - A browser-based CSV regression analysis application.">
+  <title>StatVision - Regression Analysis</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="StatVision home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img">
+            <path d="M7 29 15 20l6 5 12-14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7" cy="29" r="3"/>
+            <circle cx="15" cy="20" r="3"/>
+            <circle cx="21" cy="25" r="3"/>
+            <circle cx="33" cy="11" r="3"/>
+          </svg>
+        </span>
+        <span>
+          <strong>StatVision</strong>
+          <small>Regression Analysis</small>
+        </span>
+      </a>
+      <div class="topbar-badge">100% browser-based</div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Analysis controls">
+        <section class="panel control-panel">
+          <div class="panel-heading">
+            <span class="step-number">1</span>
+            <div>
+              <h2>Upload data</h2>
+              <p>Choose a CSV file from your computer.</p>
+            </div>
+          </div>
+
+          <label class="drop-zone" id="dropZone" for="csvFile">
+            <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <strong>Drop your CSV here</strong>
+            <span>or click to browse</span>
+            <small>CSV files only</small>
+          </label>
+
+          <div class="file-card is-hidden" id="fileCard" aria-live="polite">
+            <div class="file-icon">CSV</div>
+            <div class="file-details">
+              <strong id="fileName">—</strong>
+              <span id="fileMeta">—</span>
+            </div>
+            <button class="icon-button" id="removeFile" type="button" aria-label="Remove uploaded file">×</button>
+          </div>
+        </section>
+
+        <section class="panel control-panel disabled-panel" id="variablePanel">
+          <div class="panel-heading">
+            <span class="step-number">2</span>
+            <div>
+              <h2>Select variables</h2>
+              <p>Choose the outcome and predictors.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="yVariable">Response variable (Y)</label>
+            <select id="yVariable" disabled>
+              <option value="">Upload a CSV first</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="xVariables">Explanatory variables (X)</label>
+            <select id="xVariables" multiple size="6" disabled aria-describedby="multiSelectHelp"></select>
+            <small id="multiSelectHelp">Use Ctrl/Command-click to select multiple variables.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="plotVariable">X variable shown on chart</label>
+            <select id="plotVariable" disabled>
+              <option value="">Select at least one X variable</option>
+            </select>
+          </div>
+
+          <button class="primary-button" id="analyzeButton" type="button" disabled>
+            Run regression analysis
+          </button>
+        </section>
+
+        <section class="privacy-note">
+          <span aria-hidden="true">✓</span>
+          <p><strong>Your data stays private.</strong> Files are processed locally in your browser and are not uploaded.</p>
+        </section>
+      </aside>
+
+      <section class="content-area">
+        <section class="hero-empty" id="emptyState">
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 520 310">
+              <defs>
+                <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6d5dfc" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#6d5dfc" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M45 258H485M45 35V258" fill="none" stroke="#cfd6e6" stroke-width="2"/>
+              <path d="M63 235C120 220 137 203 183 183s74-36 113-69 78-53 167-76V258H63Z" fill="url(#areaGradient)"/>
+              <path d="M63 235C120 220 137 203 183 183s74-36 113-69 78-53 167-76" fill="none" stroke="#6d5dfc" stroke-width="4" stroke-linecap="round"/>
+              <g fill="#ffffff" stroke="#6d5dfc" stroke-width="3">
+                <circle cx="91" cy="225" r="7"/><circle cx="145" cy="204" r="7"/><circle cx="196" cy="176" r="7"/>
+                <circle cx="250" cy="143" r="7"/><circle cx="305" cy="106" r="7"/><circle cx="365" cy="75" r="7"/><circle cx="443" cy="45" r="7"/>
+              </g>
+            </svg>
+          </div>
+          <span class="eyebrow">CSV regression workspace</span>
+          <h1>Turn raw data into clear statistical insight.</h1>
+          <p>Upload a CSV file to detect numeric variables, calculate descriptive statistics, fit a regression model, and visualize the result.</p>
+          <div class="feature-row">
+            <span>Automatic numeric detection</span>
+            <span>Multiple linear regression</span>
+            <span>Interactive visualization</span>
+          </div>
+        </section>
+
+        <section class="dashboard is-hidden" id="dashboard">
+          <div class="dashboard-header">
+            <div>
+              <span class="eyebrow">Analysis dashboard</span>
+              <h1 id="analysisTitle">Regression results</h1>
+              <p id="analysisSubtitle">Complete cases used in the selected model.</p>
+            </div>
+            <button class="secondary-button" id="exportSummary" type="button">Download summary</button>
+          </div>
+
+          <section class="metric-grid" aria-label="Descriptive statistics">
+            <article class="metric-card metric-highlight">
+              <span>Observations</span>
+              <strong id="statCount">—</strong>
+              <small>Complete cases</small>
+            </article>
+            <article class="metric-card">
+              <span>Mean</span>
+              <strong id="statMean">—</strong>
+              <small class="metric-variable">Response variable</small>
+            </article>
+            <article class="metric-card">
+              <span>Median</span>
+              <strong id="statMedian">—</strong>
+              <small class="metric-variable">Response variable</small>
+            </article>
+            <article class="metric-card">
+              <span>Minimum</span>
+              <strong id="statMin">—</strong>
+              <small class="metric-variable">Response variable</small>
+            </article>
+            <article class="metric-card">
+              <span>Maximum</span>
+              <strong id="statMax">—</strong>
+              <small class="metric-variable">Response variable</small>
+            </article>
+            <article class="metric-card">
+              <span>Std. deviation</span>
+              <strong id="statStd">—</strong>
+              <small class="metric-variable">Sample SD</small>
+            </article>
+          </section>
+
+          <section class="analysis-grid">
+            <article class="panel chart-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Visualization</span>
+                  <h2 id="chartTitle">Scatter plot</h2>
+                </div>
+                <span class="legend-note"><i></i> Regression line</span>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="regressionChart" aria-label="Regression scatter plot" role="img"></canvas>
+              </div>
+              <p class="chart-note is-hidden" id="chartNote"></p>
+            </article>
+
+            <article class="panel model-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Model summary</span>
+                  <h2>Regression output</h2>
+                </div>
+              </div>
+
+              <div class="model-stat">
+                <span id="correlationLabel">Correlation coefficient</span>
+                <strong id="correlationValue">—</strong>
+              </div>
+              <div class="model-stat">
+                <span>Coefficient of determination</span>
+                <strong id="rSquaredValue">—</strong>
+              </div>
+              <div class="model-stat">
+                <span>Adjusted R²</span>
+                <strong id="adjustedRSquaredValue">—</strong>
+              </div>
+
+              <div class="equation-box">
+                <span>Regression equation</span>
+                <code id="regressionEquation">—</code>
+              </div>
+
+              <div class="interpretation-box" id="interpretationBox">
+                Run the analysis to generate an interpretation.
+              </div>
+            </article>
+          </section>
+
+          <section class="panel summary-panel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">Descriptive statistics</span>
+                <h2>Selected variables</h2>
+              </div>
+              <span class="table-count" id="summaryCount">—</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Variable</th>
+                    <th>Role</th>
+                    <th>N</th>
+                    <th>Mean</th>
+                    <th>Median</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Std. deviation</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel data-panel">
+            <div class="section-heading data-heading">
+              <div>
+                <span class="eyebrow">Uploaded dataset</span>
+                <h2>Data table</h2>
+              </div>
+              <div class="table-tools">
+                <label class="search-box">
+                  <span aria-hidden="true">⌕</span>
+                  <input id="tableSearch" type="search" placeholder="Search data..." aria-label="Search uploaded data">
+                </label>
+                <label class="rows-select">
+                  Rows
+                  <select id="rowsPerPage">
+                    <option value="10">10</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="table-scroll data-table-scroll">
+              <table id="dataTable">
+                <thead id="dataTableHead"></thead>
+                <tbody id="dataTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <span id="paginationInfo">0 rows</span>
+              <div class="pagination-controls">
+                <button class="page-button" id="previousPage" type="button" aria-label="Previous page">Previous</button>
+                <span id="pageIndicator">Page 1 of 1</span>
+                <button class="page-button" id="nextPage" type="button" aria-label="Next page">Next</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
